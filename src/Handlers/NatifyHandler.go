@@ -14,7 +14,7 @@ const (
 type NatifyHandler struct {
 }
 
-func (b *NatifyHandler) sendRemoteERT(outboundHandler IOutboundHandler, driverAddress string, address netip.AddrPort, unsolicitedPort bool) {
+func (b *NatifyHandler) sendRemoteERT(outboundHandler IOutboundHandler, driverAddress string, address netip.AddrPort, unsolicitedPort bool, portType int) {
 	var msg Messages.Message
 	msg.Cookie = NATIFY_COOKIE
 	msg.DriverAddress = driverAddress
@@ -25,6 +25,7 @@ func (b *NatifyHandler) sendRemoteERT(outboundHandler IOutboundHandler, driverAd
 	if unsolicitedPort {
 		ertMsg.UseGamePort = 1
 	}
+	ertMsg.PortType = portType
 
 	msg.Message = &ertMsg
 	msg.Type = "ert"
@@ -46,11 +47,11 @@ func (b *NatifyHandler) HandleMessage(core NatNegCore, outboundHandler IOutbound
 	case 0:
 		fallthrough
 	case 1:
-		b.sendRemoteERT(outboundHandler, core.unsolictedPortERTDriver, address, true)
+		b.sendRemoteERT(outboundHandler, core.unsolictedPortERTDriver, address, true, natify.PortType)
 	case 2:
-		b.sendRemoteERT(outboundHandler, core.unsolicteIPERTDriver, address, false)
+		b.sendRemoteERT(outboundHandler, core.unsolicteIPERTDriver, address, false, natify.PortType)
 	case 3:
-		b.sendRemoteERT(outboundHandler, core.unsolictedIPPortERTDriver, address, true)
+		b.sendRemoteERT(outboundHandler, core.unsolictedIPPortERTDriver, address, true, natify.PortType)
 	}
 
 }
